@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkSentinel — Privacy-first URL Security Analyzer</title>
+<meta name="description" content="Analyze suspicious URLs before you click them. 100% local, offline, open-source — no data ever leaves your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path fill=%22%234fd1c5%22 d=%22M12 2 3 6v6c0 5.2 3.6 9.9 9 11 5.4-1.1 9-5.8 9-11V6l-9-4Z%22/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============================== HEADER ============================== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top">
+      <svg class="brand-mark" width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2 3 6v6c0 5.2 3.6 9.9 9 11 5.4-1.1 9-5.8 9-11V6l-9-4Z" fill="url(#shieldGrad)"/>
+        <path d="m8.5 12.5 2.3 2.3L16 9.5" stroke="#0b0e14" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs><linearGradient id="shieldGrad" x1="3" y1="2" x2="21" y2="22"><stop stop-color="#4fd1c5"/><stop offset="1" stop-color="#2ba9c9"/></linearGradient></defs>
+      </svg>
+      <span class="brand-text">
+        <strong>LinkSentinel</strong>
+        <small>Privacy-first URL Security Analyzer</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Primary">
+      <a href="#top">Home</a>
+      <a href="#features">Features</a>
+      <a href="#docs">Documentation</a>
+      <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================== HERO ============================== -->
+  <section class="hero" id="top">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="privacy-badges" role="list" aria-label="Privacy guarantees">
+        <span role="listitem">✓ Offline</span>
+        <span role="listitem">✓ No Tracking</span>
+        <span role="listitem">✓ No Cookies</span>
+        <span role="listitem">✓ Self Hosted</span>
+        <span role="listitem">✓ Open Source</span>
+      </div>
+
+      <h1>Analyze suspicious URLs<br>before you click them.</h1>
+      <p class="hero-sub">Everything runs locally, in this tab. No data ever leaves your browser — no cloud, no API, no analytics.</p>
+
+      <form class="analyzer-form" id="analyzerForm" autocomplete="off">
+        <label for="urlInput" class="sr-only">URL to analyze</label>
+        <div class="input-row">
+          <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input type="text" id="urlInput" name="url" placeholder="Paste a URL, e.g. https://example.com/login?ref=email" spellcheck="false">
+          <button type="button" id="clearInput" class="input-clear" aria-label="Clear input" hidden>&times;</button>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="analyzeBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M19 5l-2.5 2.5M7.5 16.5 5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Analyze URL
+          </button>
+          <button type="button" class="btn btn-ghost" id="exampleBtn">Try an example</button>
+        </div>
+      </form>
+
+      <div class="dropzone" id="dropzone">
+        <p><strong>Drop a file</strong> (.txt, .csv, .json, .log, .md) to scan every URL inside it, or <button type="button" id="dropzoneBrowse" class="link-btn">browse files</button>.</p>
+        <input type="file" id="fileInput" accept=".txt,.csv,.json,.log,.md" hidden>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== RESULTS ============================== -->
+  <section class="results" id="results" hidden>
+
+    <!-- Batch results (from file drop) -->
+    <div class="batch-panel" id="batchPanel" hidden>
+      <div class="panel-head">
+        <h2>Batch Scan Results</h2>
+        <span class="muted" id="batchCount"></span>
+      </div>
+      <div class="batch-list" id="batchList"></div>
+    </div>
+
+    <div id="singleResult">
+      <div class="result-top">
+        <!-- Score gauge -->
+        <div class="card gauge-card">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 120 70" class="gauge-svg" aria-hidden="true">
+              <path d="M10 65 A50 50 0 0 1 110 65" class="gauge-track"/>
+              <path d="M10 65 A50 50 0 0 1 110 65" class="gauge-fill" id="gaugeFill"/>
+            </svg>
+            <div class="gauge-value">
+              <span id="scoreValue">--</span>
+              <small>/ 100</small>
+            </div>
+          </div>
+          <div class="risk-pill" id="riskPill">Awaiting input</div>
+          <p class="analyzed-url" id="analyzedUrlText"></p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="card stats-card">
+          <h3>Statistics</h3>
+          <dl class="stats-grid" id="statsGrid"></dl>
+        </div>
+      </div>
+
+      <div class="result-mid">
+        <!-- Tools panel -->
+        <div class="card tools-card">
+          <h3>Tools</h3>
+          <div class="tools-grid">
+            <button class="tool-btn" data-tool="decode">Decode URL</button>
+            <button class="tool-btn" data-tool="normalize">Normalize URL</button>
+            <button class="tool-btn" data-tool="clean">Remove Tracking Params</button>
+            <button class="tool-btn" data-tool="copy-clean">Copy Clean URL</button>
+            <button class="tool-btn" data-tool="copy-report">Copy Report</button>
+            <button class="tool-btn" data-tool="export-json">Export JSON</button>
+            <button class="tool-btn" data-tool="export-txt">Export TXT</button>
+            <button class="tool-btn" data-tool="export-html">Export HTML</button>
+          </div>
+          <pre class="tool-output" id="toolOutput" hidden></pre>
+        </div>
+
+        <!-- Compare mode -->
+        <div class="card compare-card">
+          <h3>Compare Mode</h3>
+          <p class="muted small">Check a link against the domain you expect it to be.</p>
+          <label class="sr-only" for="compareA">URL A</label>
+          <input type="text" id="compareA" placeholder="e.g. paypal.com" class="compare-input">
+          <label class="sr-only" for="compareB">URL B</label>
+          <input type="text" id="compareB" placeholder="e.g. paypaI.com" class="compare-input">
+          <button class="btn btn-secondary btn-small" id="compareBtn">Compare</button>
+          <div id="compareResult" class="compare-result" hidden></div>
+        </div>
+      </div>
+
+      <!-- Findings -->
+      <div class="card findings-card">
+        <div class="panel-head">
+          <h3>Findings</h3>
+          <span class="muted" id="findingsCount"></span>
+        </div>
+        <div class="findings-list" id="findingsList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== FEATURES ============================== -->
+  <section class="features" id="features">
+    <h2>What LinkSentinel checks</h2>
+    <div class="feature-grid">
+      <article class="feature-item">
+        <h3>URL Structure</h3>
+        <p>Invalid syntax, excessive length, nested URLs, duplicate parameters, and suspicious fragments.</p>
+      </article>
+      <article class="feature-item">
+        <h3>Domain Analysis</h3>
+        <p>IP-literal hosts, punycode &amp; homograph attacks, look-alike domains, and excessive subdomains.</p>
+      </article>
+      <article class="feature-item">
+        <h3>Credentials</h3>
+        <p>Detects embedded username:password@host patterns used to disguise real destinations.</p>
+      </article>
+      <article class="feature-item">
+        <h3>Tracking Parameters</h3>
+        <p>Flags utm_*, fbclid, gclid and other tracking tags — remove them with one click.</p>
+      </article>
+      <article class="feature-item">
+        <h3>Encoded Content</h3>
+        <p>Base64, hex, percent-encoding, unicode escapes, and multi-layer double encoding.</p>
+      </article>
+      <article class="feature-item">
+        <h3>Dangerous Downloads</h3>
+        <p>Warns before you download executables, scripts, or archives from an untrusted link.</p>
+      </article>
+      <article class="feature-item">
+        <h3>Phishing Wording</h3>
+        <p>Surfaces urgency and credential-themed language often used in phishing campaigns.</p>
+      </article>
+      <article class="feature-item">
+        <h3>Security Score</h3>
+        <p>A transparent, explainable 0–100 score with a full breakdown of every contributing finding.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================== ABOUT / DOCS ============================== -->
+  <section class="about" id="docs">
+    <h2>How it works</h2>
+    <p>LinkSentinel parses a URL entirely inside your browser using the native <code>URL</code> API, then runs it through a library of deterministic heuristics — no machine learning, no remote lookups, no third-party threat feeds. Every finding includes a plain-language explanation of <em>why</em> it matters and what to do next, so you can make an informed decision rather than trust a single "safe/unsafe" label.</p>
+  </section>
+
+  <section class="about" id="about">
+    <h2>About this project</h2>
+    <p>LinkSentinel is free and open source under the MIT license. It was built for developers, SOC analysts, students, and everyday users who want a fast, honest, first-pass look at a link before opening it — with a hard guarantee that nothing they paste is ever sent anywhere.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>LinkSentinel — MIT Licensed — Runs 100% offline.</span>
+    <span class="muted">No cloud. No API. No tracking. No exceptions.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="utils.js"></script>
+<script src="heuristics.js"></script>
+<script src="analyzer.js"></script>
+<script src="report.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
