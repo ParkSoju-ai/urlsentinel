@@ -6,6 +6,7 @@ LinkSentinel is a lightweight, 100% client-side tool for inspecting suspicious U
 
 > No cloud. No API. No tracking. No exceptions.
 
+https://parksoju-ai.github.io/urlsentinel/
 ---
 
 ## Overview
